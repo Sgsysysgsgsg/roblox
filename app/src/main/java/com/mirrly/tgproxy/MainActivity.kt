@@ -24,6 +24,9 @@ class MainActivity : Activity() {
                 WarpService.error != null -> "حصلت مشكلة: ${WarpService.error}"
                 else -> listOf("اضغط للتشغيل", "بيتصل…", "متصل ✓ افتح روبلوكس")[orb.state]
             }
+            // Diagnostics line: shows whether data really goes through the tunnel
+            val j = org.json.JSONObject(MasqueNativeEngine.nativeGetStatusJson())
+            status.append("\n\n$phase ${j.optString("transport")} ↑${j.optLong("txBytes")} ↓${j.optLong("rxBytes")}\n${j.optString("errorMessage")}")
             handler.postDelayed(this, 500)
         }
     }
