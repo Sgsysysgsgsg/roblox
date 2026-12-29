@@ -92,6 +92,9 @@ object MasqueNativeEngine {
     fun registerFree(deviceName: String): MasqueIdentityInfo =
         parseIdentityResponse(nativeRegisterFree(deviceName))
 
+    fun inspectIdentity(identityJson: String): MasqueIdentityInfo =
+        parseIdentityResponse(nativeInspectIdentity(identityJson))
+
     private fun parseIdentityResponse(raw: String): MasqueIdentityInfo {
         return try {
             val obj = JSONObject(raw)
