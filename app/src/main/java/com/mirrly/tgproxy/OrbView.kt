@@ -39,21 +39,12 @@ class OrbView(context: Context) : View(context) {
         val r = minOf(width, height) * 0.24f
         val breathe = (Math.sin(t * 2 * Math.PI).toFloat() + 1) / 2
 
-        // Soft halo
-        val halo = r * (1.7f + 0.2f * breathe)
+        // One soft glow, no moving shapes around the button
+        val halo = r * 1.7f
         paint.style = Paint.Style.FILL
-        paint.shader = RadialGradient(x, y, halo, alpha(accent, 0.6f * glow), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        paint.shader = RadialGradient(x, y, halo, alpha(accent, (0.45f + 0.15f * breathe) * glow), Color.TRANSPARENT, Shader.TileMode.CLAMP)
         c.drawCircle(x, y, halo, paint)
         paint.shader = null
-
-        // Expanding waves
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = r * 0.025f
-        for (i in 0..2) {
-            val p = (t + i / 3f) % 1f
-            paint.color = alpha(accent, (1 - p) * 0.7f * glow)
-            c.drawCircle(x, y, r * (1.1f + p), paint)
-        }
 
         paint.style = Paint.Style.FILL
         paint.color = Color.rgb(20, 24, 36)
@@ -62,14 +53,12 @@ class OrbView(context: Context) : View(context) {
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = r * 0.05f
         paint.strokeCap = Paint.Cap.ROUND
-        paint.color = if (state == 2) accent else Color.rgb(50, 56, 72)
-        c.drawCircle(x, y, r * 1.1f, paint)
-        if (state == 1) {
-            paint.color = accent
-            val box = RectF(x - r * 1.1f, y - r * 1.1f, x + r * 1.1f, y + r * 1.1f)
-            c.drawArc(box, t * 720f, 90f, false, paint)
-            c.drawArc(box, t * 720f + 180f, 90f, false, paint)
+        paint.color = when (state) {
+            2 -> accent
+            1 -> alpha(accent, 0.3f + 0.7f * breathe)
+            else -> Color.rgb(50, 56, 72)
         }
+        c.drawCircle(x, y, r * 1.1f, paint)
 
         // Icon of the installed app: grey when off, full color when connected
         icon?.let {
