@@ -52,6 +52,9 @@ class WarpService : VpnService(), MasqueServiceCallback {
                     .addRoute("0.0.0.0", 0)
                     .addRoute("::", 0)
                     .addAllowedApplication("com.roblox.client")
+                if (Build.VERSION.SDK_INT >= 33) {
+                    monitor?.currentUnderlyingNetwork()?.let { b.setUnderlyingNetworks(arrayOf(it)) }
+                }
                 tun = b.establish() ?: throw IllegalStateException("VPN permission missing")
                 val code = MasqueNativeEngine.nativeStartSession(json!!, config(), tun!!.fd, this)
                 check(code == MasqueNativeEngine.START_OK) { "start failed: $code" }
