@@ -330,11 +330,11 @@ class MasqueVpnService : VpnService(), MasqueServiceCallback {
             builder.setMetered(false)
         }
 
-        // Roblox only
+        // Full tunnel: every app except this one, so the engine's own traffic cannot loop
         try {
-            builder.addAllowedApplication("com.roblox.client")
-        } catch (_: PackageManager.NameNotFoundException) {
-            return null
+            builder.addDisallowedApplication(packageName)
+        } catch (e: PackageManager.NameNotFoundException) {
+            AppLogger.w(TAG, "Could not exclude own package: ${e.message}")
         }
 
         return try {
