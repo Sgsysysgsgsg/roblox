@@ -47,12 +47,13 @@ class WarpService : VpnService(), MasqueServiceCallback {
                 val b = Builder().setSession("Portal Play").setMtu(1280)
                     .addAddress(info.ipv4 ?: "172.16.0.2", 32)
                     .addAddress(info.ipv6 ?: "2606:4700:110:8000::2", 128)
-                    .addDnsServer("1.1.1.1")
+                    .addDnsServer("192.0.2.3")
+                    .addDnsServer("2001:db8:1111::3")
                     .addRoute("0.0.0.0", 0)
                     .addRoute("::", 0)
                     .addAllowedApplication("com.roblox.client")
                 tun = b.establish() ?: throw IllegalStateException("VPN permission missing")
-                val code = MasqueNativeEngine.nativeStartSession(json!!, "{}", tun!!.fd, this)
+                val code = MasqueNativeEngine.nativeStartSession(json!!, config(), tun!!.fd, this)
                 check(code == MasqueNativeEngine.START_OK) { "start failed: $code" }
             }
         } catch (t: Throwable) {
@@ -60,6 +61,14 @@ class WarpService : VpnService(), MasqueServiceCallback {
             shutdown()
         }
     }
+
+    private fun config() = org.json.JSONObject()
+        .put("transport", "auto").put("congestionControl", "bbr3")
+        .put("tlsFingerprint", "chrome155").put("mtu", 1280)
+        .put("dnsMode", "full_custom").put("dnsPreset", "auto")
+        .put("gamesDnsPreset", "nullsproxy")
+        .put("enabledDnsCategories", org.json.JSONArray(listOf("ai", "games", "music", "social", "work_dev")))
+        .toString()
 
     @Synchronized
     private fun shutdown() {
