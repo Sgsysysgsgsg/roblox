@@ -3,12 +3,13 @@
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED"/>
   <queries><package android:name="com.roblox.client"/></queries>
-  <application android:label="Portal Play" android:icon="@drawable/ic_app" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault">
+  <application android:name=".MirrlyApplication" android:label="Portal Play" android:icon="@drawable/ic_app" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault">
     <activity android:name=".MainActivity" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
-    <service android:name=".WarpService" android:exported="false" android:foregroundServiceType="specialUse"
+    <service android:name=".service.masque.MasqueVpnService" android:exported="false" android:foregroundServiceType="systemExempted|specialUse"
         android:permission="android.permission.BIND_VPN_SERVICE">
       <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="vpn"/>

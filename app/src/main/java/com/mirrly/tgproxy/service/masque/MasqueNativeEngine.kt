@@ -7,6 +7,7 @@
 
 package com.mirrly.tgproxy.service.masque
 
+import com.mirrly.tgproxy.ui.theme.VpnUiState
 import org.json.JSONObject
 
 data class MasqueIdentityInfo(
@@ -20,6 +21,57 @@ data class MasqueIdentityInfo(
     val hasLicense: Boolean = false,
     val error: String? = null
 )
+
+data class MasqueEngineStatus(
+    val phase: String = "disconnected",
+    val transport: String? = null,
+    val endpointFamily: String? = null,
+    val ipv4Available: Boolean = false,
+    val ipv6Available: Boolean = false,
+    val txBytes: Long = 0L,
+    val rxBytes: Long = 0L,
+    val reconnectCount: Int = 0,
+    val activeDnsProvider: String? = null,
+    val dnsLatencyMs: Int? = null,
+    val activeGameDnsProvider: String? = null,
+    val gameDnsLatencyMs: Int? = null,
+    val smartDnsQueries: Long = 0L,
+    val errorCode: String? = null,
+    val errorMessage: String? = null
+) {
+    fun toUiState(): VpnUiState = when (phase) {
+        "connected" -> VpnUiState.CONNECTED
+        "connecting_h3", "connecting_h2", "reconnecting" -> VpnUiState.CONNECTING
+        else -> VpnUiState.DISCONNECTED
+    }
+}
+
+data class MasqueVpnStatus(
+    val state: VpnUiState = VpnUiState.DISCONNECTED,
+    val phase: String = "disconnected",
+    val transport: String = "",
+    val endpointFamily: String = "",
+    val assignedIpv4: String = "",
+    val assignedIpv6: String = "",
+    val entitlement: String = "free",
+    val txBytes: Long = 0L,
+    val rxBytes: Long = 0L,
+    val txRateBps: Long = 0L,
+    val rxRateBps: Long = 0L,
+    val uptimeMs: Long = 0L,
+    val reconnectCount: Int = 0,
+    val networkGeneration: Long = 0L,
+    val activeDnsProvider: String = "",
+    val dnsLatencyMs: Int? = null,
+    val activeGameDnsProvider: String = "",
+    val gameDnsLatencyMs: Int? = null,
+    val smartDnsQueries: Long = 0L,
+    val errorCode: String? = null,
+    val errorMessage: String? = null
+) {
+    val isRunning: Boolean
+        get() = state == VpnUiState.CONNECTED || state == VpnUiState.CONNECTING
+}
 
 interface MasqueServiceCallback {
     fun protectAndBindSocket(fd: Int, expectedGeneration: Long, requireVpnProtection: Boolean): Int
@@ -92,8 +144,44 @@ object MasqueNativeEngine {
     fun registerFree(deviceName: String): MasqueIdentityInfo =
         parseIdentityResponse(nativeRegisterFree(deviceName))
 
+    fun bindLicense(
+        identityJson: String,
+        licenseKey: String,
+        deviceName: String
+    ): MasqueIdentityInfo =
+        parseIdentityResponse(nativeBindLicense(identityJson, licenseKey, deviceName))
+
+    fun unbindLicense(identityJson: String, deviceName: String): MasqueIdentityInfo =
+        parseIdentityResponse(nativeUnbindLicense(identityJson, deviceName))
+
     fun inspectIdentity(identityJson: String): MasqueIdentityInfo =
         parseIdentityResponse(nativeInspectIdentity(identityJson))
+
+    fun getStatus(): MasqueEngineStatus {
+        return try {
+            val raw = nativeGetStatusJson()
+            val obj = JSONObject(raw)
+            MasqueEngineStatus(
+                phase = obj.optString("phase", "disconnected"),
+                transport = obj.optString("transport").takeIf { it.isNotBlank() && it != "null" },
+                endpointFamily = obj.optString("endpointFamily").takeIf { it.isNotBlank() && it != "null" },
+                ipv4Available = obj.optBoolean("ipv4Available", false),
+                ipv6Available = obj.optBoolean("ipv6Available", false),
+                txBytes = obj.optLong("txBytes", 0L),
+                rxBytes = obj.optLong("rxBytes", 0L),
+                reconnectCount = obj.optInt("reconnectCount", 0),
+                activeDnsProvider = obj.optString("activeDnsProvider").takeIf { it.isNotBlank() && it != "null" },
+                dnsLatencyMs = if (obj.has("dnsLatencyMs") && !obj.isNull("dnsLatencyMs")) obj.optInt("dnsLatencyMs") else null,
+                activeGameDnsProvider = obj.optString("activeGameDnsProvider").takeIf { it.isNotBlank() && it != "null" },
+                gameDnsLatencyMs = if (obj.has("gameDnsLatencyMs") && !obj.isNull("gameDnsLatencyMs")) obj.optInt("gameDnsLatencyMs") else null,
+                smartDnsQueries = obj.optLong("smartDnsQueries", 0L),
+                errorCode = obj.optString("errorCode").takeIf { it.isNotBlank() && it != "null" },
+                errorMessage = obj.optString("errorMessage").takeIf { it.isNotBlank() && it != "null" }
+            )
+        } catch (_: Throwable) {
+            MasqueEngineStatus()
+        }
+    }
 
     private fun parseIdentityResponse(raw: String): MasqueIdentityInfo {
         return try {

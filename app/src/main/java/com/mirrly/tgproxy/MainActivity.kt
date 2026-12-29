@@ -6,6 +6,7 @@ import android.net.VpnService
 import android.os.*
 import android.widget.*
 import com.mirrly.tgproxy.service.masque.MasqueNativeEngine
+import com.mirrly.tgproxy.service.masque.MasqueVpnService
 
 class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
@@ -21,7 +22,6 @@ class MainActivity : Activity() {
             }
             status.text = when {
                 packageManager.getLaunchIntentForPackage("com.roblox.client") == null -> "ثبّت روبلوكس الأول"
-                WarpService.error != null -> "حصلت مشكلة: ${WarpService.error}"
                 else -> listOf("اضغط للتشغيل", "بيتصل…", "متصل ✓ افتح روبلوكس")[orb.state]
             }
             // Diagnostics line: shows whether data really goes through the tunnel
@@ -45,7 +45,7 @@ class MainActivity : Activity() {
                     val ask = VpnService.prepare(this@MainActivity)
                     if (ask != null) startActivityForResult(ask, 1) else startVpn()
                 } else {
-                    startService(Intent(this@MainActivity, WarpService::class.java).setAction("stop"))
+                    MasqueVpnService.stop(this@MainActivity)
                 }
             }
         }
@@ -58,7 +58,7 @@ class MainActivity : Activity() {
         })
     }
 
-    private fun startVpn() { startForegroundService(Intent(this, WarpService::class.java)) }
+    private fun startVpn() { MasqueVpnService.start(this, userConfirmedReplace = true) }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

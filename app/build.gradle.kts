@@ -7,4 +7,4 @@ android {
     kotlinOptions { jvmTarget = "17" }
     packaging { jniLibs { useLegacyPackaging = true } }
 }
-dependencies { implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0") }
+dependencies { implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"); implementation("androidx.core:core-ktx:1.13.1") }

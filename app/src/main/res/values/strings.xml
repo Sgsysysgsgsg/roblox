@@ -1,0 +1,9 @@
+<resources>
+<string name="masque_vpn_notif_channel">VPN</string>
+<string name="masque_vpn_notif_connected">متصل</string>
+<string name="masque_vpn_notif_connected_transport">متصل %1$s</string>
+<string name="masque_vpn_notif_connecting">بيتصل…</string>
+<string name="masque_vpn_notif_disconnected">مطفي</string>
+<string name="masque_vpn_notif_stop">إيقاف</string>
+<string name="masque_vpn_notif_title">Portal Play</string>
+</resources>
